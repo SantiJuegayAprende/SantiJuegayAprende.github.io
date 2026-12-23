@@ -91,7 +91,7 @@ function renderRecent(prefix, item, short=false) {
 async function loadChannelUpdates() {
   const status=document.getElementById("api-status");
   try {
-    const response=await fetch("./videos.json? t="+Date.now());
+    const response=await fetch("./videos.json?t="+Date.now());
     if(!response.ok) throw new Error("Todavía no se ha publicado la actualización automática.");
     const data=await response.json();
     renderRecent("latest-short",data.latestShort,true);
