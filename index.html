@@ -18,9 +18,9 @@ h1{font-size:clamp(2.7rem,8vw,5.7rem);line-height:1.02;letter-spacing:-2.5px;mar
 section{padding:38px 0 54px}.section-head{margin-bottom:22px}.eyebrow{color:var(--cyan);font-size:.78rem;text-transform:uppercase;letter-spacing:2px;font-weight:850}h2{font-size:clamp(1.7rem,4vw,2.35rem);margin:4px 0}.muted{color:var(--muted);margin:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:17px}.card{border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#1b2544dd,#11172ddd);padding:21px;overflow:hidden}.card h3{margin:8px 0}.card p{color:var(--muted);margin:5px 0 16px}.card a.link{color:var(--cyan);font-weight:800;text-decoration:none}.card a.link:hover{text-decoration:underline}
 .video-frame{position:relative;width:100%;aspect-ratio:9/16;max-height:440px;border-radius:15px;overflow:hidden;background:#080b16;margin:14px 0}.video-frame iframe{width:100%;height:100%;border:0}.video-placeholder{display:grid;place-items:center;height:100%;padding:20px;text-align:center;color:var(--muted);background:linear-gradient(145deg,#202c51,#10172b)}
-.feature{display:grid;grid-template-columns:1fr 1fr;gap:18px}.feature .card{min-width:0}.feature .popular{background:linear-gradient(145deg,#3c244d,#171a36);border-color:#7b477d}
+.feature{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}.feature .card{min-width:0}.feature .popular{background:linear-gradient(145deg,#3c244d,#171a36);border-color:#7b477d}
 .status{font-size:.86rem;color:var(--muted);margin-top:12px}.status.error{color:#ff9cae}.status.ok{color:var(--cyan)}
-.api{margin-top:18px}.api details{border:1px solid var(--line);border-radius:15px;background:#11182c;padding:15px 17px}.api summary{font-weight:800;cursor:pointer}.api p{color:var(--muted);font-size:.92rem}.api-row{display:flex;gap:10px;flex-wrap:wrap}.api input{flex:1;min-width:220px;background:#080e1e;color:var(--text);border:1px solid #435174;border-radius:10px;padding:12px;font:inherit}.api button{border:0;border-radius:10px;background:var(--cyan);color:#071b25;font-weight:850;padding:11px 15px;cursor:pointer}
+.api{margin-top:18px}.api .api-panel{border:1px solid var(--line);border-radius:15px;background:#11182c;padding:18px}.api p{color:var(--muted);font-size:.92rem}.api-row{display:flex;gap:10px;flex-wrap:wrap}.api input{flex:1;min-width:220px;background:#080e1e;color:var(--text);border:1px solid #435174;border-radius:10px;padding:12px;font:inherit}.api button{border:0;border-radius:10px;background:var(--cyan);color:#071b25;font-weight:850;padding:11px 15px;cursor:pointer}
 footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);text-align:center;font-size:.9rem}
 @media(max-width:680px){header{align-items:flex-start;flex-direction:column}.hero{padding:55px 0 45px}.feature{grid-template-columns:1fr}nav{gap:13px}.feature .video-frame{max-height:390px}}
 </style>
@@ -52,24 +52,31 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);t
       <a class="link" href="https://youtube.com/shorts/j5_OG0iJcBA?si=BBqjy9In2HT1xcgh" target="_blank" rel="noopener">Ver Short en YouTube ↗</a>
     </article>
     <article class="card">
-      <div class="eyebrow">🆕 Publicación corta reciente</div>
-      <h3 id="latest-title">Conecta la API para cargar el último vídeo corto</h3>
-      <div class="video-frame" id="latest-frame"><div class="video-placeholder">El vídeo reciente aparecerá aquí cuando configures tu clave de YouTube Data API.</div></div>
-      <a class="link" id="latest-link" href="https://youtube.com/@santijuegayaprendeoficialyt" target="_blank" rel="noopener">Visitar el canal ↗</a>
-      <p class="status" id="api-status" aria-live="polite">API de YouTube pendiente de configurar.</p>
+      <div class="eyebrow">🆕 Short más reciente</div>
+      <h3 id="latest-short-title">Esperando los Shorts recientes</h3>
+      <div class="video-frame" id="latest-short-frame"><div class="video-placeholder">El Short más reciente aparecerá aquí automáticamente.</div></div>
+      <a class="link" id="latest-short-link" href="https://youtube.com/@santijuegayaprendeoficialyt" target="_blank" rel="noopener">Ver Shorts en YouTube ↗</a>
+    </article>
+    <article class="card">
+      <div class="eyebrow">🎬 Vídeo normal más reciente</div>
+      <h3 id="latest-video-title">Esperando el vídeo más reciente</h3>
+      <div class="video-frame" id="latest-video-frame"><div class="video-placeholder">El vídeo normal más reciente aparecerá aquí automáticamente.</div></div>
+      <a class="link" id="latest-video-link" href="https://youtube.com/@santijuegayaprendeoficialyt" target="_blank" rel="noopener">Ver vídeos en YouTube ↗</a>
     </article>
   </div>
   <div class="api">
-    <details>
-      <summary>⚙️ Configurar API de YouTube</summary>
-      <p>Introduce una clave de YouTube Data API v3 de Google Cloud para que la web consulte las publicaciones recientes del canal. La clave se guarda solo en este navegador.</p>
+    <div class="api-panel">
+      <div class="eyebrow">⚙️ API de YouTube</div>
+      <h3>Configuración automática</h3>
+      <p>Esta configuración ya está desplegada: no tienes que seleccionar ninguna API ni abrir un menú. Solo introduce una vez tu clave de YouTube Data API v3 para cargar automáticamente el Short reciente y el vídeo normal reciente. La clave se guarda únicamente en este navegador.</p>
       <div class="api-row">
         <input id="api-key" type="password" placeholder="Pega aquí tu API key de YouTube" autocomplete="off" aria-label="Clave API de YouTube">
         <button id="save-key" type="button">Guardar y cargar</button>
       </div>
-      <p>En Google Cloud, activa <strong>YouTube Data API v3</strong>, crea una clave API y restríngela por sitio web (HTTP referrers) a tu dominio de GitHub Pages. No publiques una clave sin restricciones.</p>
-      <p>Nota: YouTube Data API no identifica de forma fiable si un vídeo es un Short vertical. La web busca el vídeo más reciente de hasta 3 minutos como candidato a Short; revisa que sea realmente un Short.</p>
-    </details>
+      <p>Activa <strong>YouTube Data API v3</strong> en Google Cloud y restringe la clave por sitio web a tu dominio de GitHub Pages. No compartas la clave públicamente.</p>
+      <p class="status" id="api-status" aria-live="polite">API pendiente de clave: cuando la guardes, se cargarán las publicaciones recientes.</p>
+      <p>Nota: la API no marca oficialmente qué publicaciones son Shorts. Se usa la duración de hasta 3 minutos como criterio aproximado; puede incluir vídeos cortos que no sean Shorts.</p>
+    </div>
   </div>
 </section>
 
@@ -92,8 +99,16 @@ function parseDuration(iso) {
   const m=iso.match(/PT(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?/);
   return m ? (+(m[1]||0)*3600 + +(m[2]||0)*60 + +(m[3]||0)) : Infinity;
 }
+function showVideo(prefix, video, isShort=false) {
+  const id=video.id;
+  document.getElementById(prefix+"-title").textContent=video.snippet.title;
+  document.getElementById(prefix+"-frame").innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'" title="'+(isShort?"Short":"Vídeo")+" reciente de Santi Juega y Aprende"+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>';
+  const link=document.getElementById(prefix+"-link");
+  link.href=(isShort?"https://youtube.com/shorts/":"https://youtube.com/watch?v=")+encodeURIComponent(id);
+  link.textContent=isShort?"Ver Short en YouTube ↗":"Ver vídeo en YouTube ↗";
+}
 async function loadLatest(key) {
-  setStatus("Buscando publicaciones recientes…");
+  setStatus("Buscando los vídeos y Shorts más recientes…");
   try {
     const base="https://www.googleapis.com/youtube/v3/";
     const channelUrl=base+"channels?part=contentDetails&forHandle=%40"+encodeURIComponent(HANDLE)+"&key="+encodeURIComponent(key);
@@ -102,7 +117,7 @@ async function loadLatest(key) {
     const channel=cd.items?.[0];
     if(!channel) throw new Error("No se encontró el canal. Revisa el identificador o la clave API.");
     const uploads=channel.contentDetails.relatedPlaylists.uploads;
-    const listUrl=base+"playlistItems?part=snippet&maxResults=25&playlistId="+encodeURIComponent(uploads)+"&key="+encodeURIComponent(key);
+    const listUrl=base+"playlistItems?part=snippet&maxResults=50&playlistId="+encodeURIComponent(uploads)+"&key="+encodeURIComponent(key);
     const lr=await fetch(listUrl); const ld=await lr.json();
     if(!lr.ok) throw new Error(ld.error?.message || "No se pudieron leer los vídeos.");
     const ids=(ld.items||[]).map(x=>x.snippet?.resourceId?.videoId).filter(Boolean);
@@ -110,14 +125,14 @@ async function loadLatest(key) {
     const videoUrl=base+"videos?part=contentDetails,snippet&id="+ids.join(",")+"&key="+encodeURIComponent(key);
     const vr=await fetch(videoUrl); const vd=await vr.json();
     if(!vr.ok) throw new Error(vd.error?.message || "No se pudieron consultar los detalles.");
-    const candidates=(vd.items||[]).filter(v=>parseDuration(v.contentDetails.duration)<=180)
-      .sort((a,b)=>new Date(b.snippet.publishedAt)-new Date(a.snippet.publishedAt));
-    if(!candidates.length) { setStatus("No se encontró un vídeo de hasta 3 minutos entre las últimas publicaciones.", ""); return; }
-    const v=candidates[0], id=v.id;
-    document.getElementById("latest-title").textContent=v.snippet.title;
-    document.getElementById("latest-frame").innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'" title="Vídeo corto reciente" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>';
-    const link=document.getElementById("latest-link"); link.href="https://youtube.com/shorts/"+encodeURIComponent(id); link.textContent="Ver publicación en YouTube ↗";
-    setStatus("Vídeo reciente cargado. Comprueba que YouTube lo haya publicado como Short.", "ok");
+    const videos=(vd.items||[]).sort((a,b)=>new Date(b.snippet.publishedAt)-new Date(a.snippet.publishedAt));
+    const shorts=videos.filter(v=>parseDuration(v.contentDetails.duration)<=180);
+    const normal=videos.filter(v=>parseDuration(v.contentDetails.duration)>180);
+    if(shorts.length) showVideo("latest-short",shorts[0],true);
+    else document.getElementById("latest-short-title").textContent="No se encontró un Short reciente";
+    if(normal.length) showVideo("latest-video",normal[0],false);
+    else document.getElementById("latest-video-title").textContent="No se encontró un vídeo normal reciente";
+    setStatus("Actualización completada: publicaciones recientes cargadas.", "ok");
   } catch(e) { setStatus("No se pudo cargar: "+e.message, "error"); }
 }
 document.getElementById("save-key").addEventListener("click",()=>{
