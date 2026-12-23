@@ -64,20 +64,8 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);t
       <a class="link" id="latest-video-link" href="https://youtube.com/@santijuegayaprendeoficialyt" target="_blank" rel="noopener">Ver vídeos en YouTube ↗</a>
     </article>
   </div>
-  <div class="api">
-    <div class="api-panel">
-      <div class="eyebrow">⚙️ API de YouTube</div>
-      <h3>Configuración automática</h3>
-      <p>Esta configuración ya está desplegada: no tienes que seleccionar ninguna API ni abrir un menú. Solo introduce una vez tu clave de YouTube Data API v3 para cargar automáticamente el Short reciente y el vídeo normal reciente. La clave se guarda únicamente en este navegador.</p>
-      <div class="api-row">
-        <input id="api-key" type="password" placeholder="Pega aquí tu API key de YouTube" autocomplete="off" aria-label="Clave API de YouTube">
-        <button id="save-key" type="button">Guardar y cargar</button>
-      </div>
-      <p>Activa <strong>YouTube Data API v3</strong> en Google Cloud y restringe la clave por sitio web a tu dominio de GitHub Pages. No compartas la clave públicamente.</p>
-      <p class="status" id="api-status" aria-live="polite">API pendiente de clave: cuando la guardes, se cargarán las publicaciones recientes.</p>
-      <p>Nota: la API no marca oficialmente qué publicaciones son Shorts. Se usa la duración de hasta 3 minutos como criterio aproximado; puede incluir vídeos cortos que no sean Shorts.</p>
-    </div>
-  </div>
+  <p class="status" id="api-status" aria-live="polite">Cargando automáticamente las publicaciones del canal…</p>
+
 </section>
 
 <section id="comunidad">
@@ -91,60 +79,31 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);t
 <footer>✨ Santi Juega y Aprende! Oficial · ¡Gracias por ser parte de la aventura!</footer>
 </div>
 <script>
-const HANDLE = "santijuegayaprendeoficialyt";
-const KEY_NAME = "santi_youtube_api_key";
-const statusEl = document.getElementById("api-status");
-function setStatus(message, kind="") { statusEl.textContent=message; statusEl.className="status "+kind; }
-function parseDuration(iso) {
-  const m=iso.match(/PT(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?/);
-  return m ? (+(m[1]||0)*3600 + +(m[2]||0)*60 + +(m[3]||0)) : Infinity;
+const POPULAR_SHORT_ID = "j5_OG0iJcBA";
+function renderRecent(prefix, item, short=false) {
+  if(!item || !item.id) return;
+  document.getElementById(prefix+"-title").textContent=item.title || "Publicación reciente";
+  document.getElementById(prefix+"-frame").innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(item.id)+'" title="Publicación reciente del canal" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>';
+  const a=document.getElementById(prefix+"-link");
+  a.href=short ? "https://youtube.com/shorts/"+encodeURIComponent(item.id) : "https://youtube.com/watch?v="+encodeURIComponent(item.id);
+  a.textContent=short ? "Ver Short en YouTube ↗" : "Ver vídeo en YouTube ↗";
 }
-function showVideo(prefix, video, isShort=false) {
-  const id=video.id;
-  document.getElementById(prefix+"-title").textContent=video.snippet.title;
-  document.getElementById(prefix+"-frame").innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'" title="'+(isShort?"Short":"Vídeo")+" reciente de Santi Juega y Aprende"+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>';
-  const link=document.getElementById(prefix+"-link");
-  link.href=(isShort?"https://youtube.com/shorts/":"https://youtube.com/watch?v=")+encodeURIComponent(id);
-  link.textContent=isShort?"Ver Short en YouTube ↗":"Ver vídeo en YouTube ↗";
-}
-async function loadLatest(key) {
-  setStatus("Buscando los vídeos y Shorts más recientes…");
+async function loadChannelUpdates() {
+  const status=document.getElementById("api-status");
   try {
-    const base="https://www.googleapis.com/youtube/v3/";
-    const channelUrl=base+"channels?part=contentDetails&forHandle=%40"+encodeURIComponent(HANDLE)+"&key="+encodeURIComponent(key);
-    const cr=await fetch(channelUrl); const cd=await cr.json();
-    if(!cr.ok) throw new Error(cd.error?.message || "No se pudo consultar el canal.");
-    const channel=cd.items?.[0];
-    if(!channel) throw new Error("No se encontró el canal. Revisa el identificador o la clave API.");
-    const uploads=channel.contentDetails.relatedPlaylists.uploads;
-    const listUrl=base+"playlistItems?part=snippet&maxResults=50&playlistId="+encodeURIComponent(uploads)+"&key="+encodeURIComponent(key);
-    const lr=await fetch(listUrl); const ld=await lr.json();
-    if(!lr.ok) throw new Error(ld.error?.message || "No se pudieron leer los vídeos.");
-    const ids=(ld.items||[]).map(x=>x.snippet?.resourceId?.videoId).filter(Boolean);
-    if(!ids.length) throw new Error("El canal todavía no muestra vídeos públicos.");
-    const videoUrl=base+"videos?part=contentDetails,snippet&id="+ids.join(",")+"&key="+encodeURIComponent(key);
-    const vr=await fetch(videoUrl); const vd=await vr.json();
-    if(!vr.ok) throw new Error(vd.error?.message || "No se pudieron consultar los detalles.");
-    const videos=(vd.items||[]).sort((a,b)=>new Date(b.snippet.publishedAt)-new Date(a.snippet.publishedAt));
-    const shorts=videos.filter(v=>parseDuration(v.contentDetails.duration)<=180);
-    const normal=videos.filter(v=>parseDuration(v.contentDetails.duration)>180);
-    if(shorts.length) showVideo("latest-short",shorts[0],true);
-    else document.getElementById("latest-short-title").textContent="No se encontró un Short reciente";
-    if(normal.length) showVideo("latest-video",normal[0],false);
-    else document.getElementById("latest-video-title").textContent="No se encontró un vídeo normal reciente";
-    setStatus("Actualización completada: publicaciones recientes cargadas.", "ok");
-  } catch(e) { setStatus("No se pudo cargar: "+e.message, "error"); }
+    const response=await fetch("./videos.json? t="+Date.now());
+    if(!response.ok) throw new Error("Todavía no se ha publicado la actualización automática.");
+    const data=await response.json();
+    renderRecent("latest-short",data.latestShort,true);
+    renderRecent("latest-video",data.latestVideo,false);
+    status.textContent="Publicaciones actualizadas automáticamente. Última comprobación: "+(data.updatedAt || "reciente")+".";
+    status.className="status ok";
+  } catch(error) {
+    status.textContent="Las publicaciones automáticas se están preparando. Vuelve a visitar la página más tarde.";
+    status.className="status";
+  }
 }
-document.getElementById("save-key").addEventListener("click",()=>{
-  const key=document.getElementById("api-key").value.trim();
-  if(!key) { setStatus("Pega primero tu clave API.", "error"); return; }
-  try { localStorage.setItem(KEY_NAME,key); } catch(e) {}
-  loadLatest(key);
-});
-try {
-  const saved=localStorage.getItem(KEY_NAME);
-  if(saved) { document.getElementById("api-key").value=saved; loadLatest(saved); }
-} catch(e) {}
+loadChannelUpdates();
 </script>
 </body>
 </html>
