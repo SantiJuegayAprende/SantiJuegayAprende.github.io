@@ -79,31 +79,47 @@ footer{border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);t
 <footer>✨ Santi Juega y Aprende! Oficial · ¡Gracias por ser parte de la aventura!</footer>
 </div>
 <script>
-const POPULAR_SHORT_ID = "j5_OG0iJcBA";
+let lastShortId = null;
+let lastVideoId = null;
+let lastFeedUpdate = "";
 function renderRecent(prefix, item, short=false) {
-  if(!item || !item.id) return;
-  document.getElementById(prefix+"-title").textContent=item.title || "Publicación reciente";
+  if(!item || !item.id) return false;
+  const title=document.getElementById(prefix+"-title");
+  if(title.dataset.videoId===item.id) return false;
+  title.dataset.videoId=item.id;
+  title.textContent=item.title || "Publicación reciente";
   document.getElementById(prefix+"-frame").innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(item.id)+'" title="Publicación reciente del canal" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>';
-  const a=document.getElementById(prefix+"-link");
-  a.href=short ? "https://youtube.com/shorts/"+encodeURIComponent(item.id) : "https://youtube.com/watch?v="+encodeURIComponent(item.id);
-  a.textContent=short ? "Ver Short en YouTube ↗" : "Ver vídeo en YouTube ↗";
+  const link=document.getElementById(prefix+"-link");
+  link.href=short ? "https://youtube.com/shorts/"+encodeURIComponent(item.id) : "https://youtube.com/watch?v="+encodeURIComponent(item.id);
+  link.textContent=short ? "Ver Short en YouTube ↗" : "Ver vídeo en YouTube ↗";
+  return true;
 }
-async function loadChannelUpdates() {
+async function checkForUpdates() {
   const status=document.getElementById("api-status");
   try {
-    const response=await fetch("./videos.json?t="+Date.now());
-    if(!response.ok) throw new Error("Todavía no se ha publicado la actualización automática.");
+    const response=await fetch("./videos.json?t="+Date.now(),{cache:"no-store"});
+    if(!response.ok) throw new Error("Feed temporalmente no disponible");
     const data=await response.json();
-    renderRecent("latest-short",data.latestShort,true);
-    renderRecent("latest-video",data.latestVideo,false);
-    status.textContent="Publicaciones actualizadas automáticamente. Última comprobación: "+(data.updatedAt || "reciente")+".";
-    status.className="status ok";
+    const changedShort=renderRecent("latest-short",data.latestShort,true);
+    const changedVideo=renderRecent("latest-video",data.latestVideo,false);
+    if(data.updatedAt) lastFeedUpdate=data.updatedAt;
+    if(changedShort||changedVideo) {
+      status.textContent="¡Hay publicaciones nuevas! Actualizado automáticamente.";
+      status.className="status ok";
+    } else if(lastFeedUpdate) {
+      status.textContent="Buscando novedades automáticamente cada 10 segundos. Última consulta del canal: "+lastFeedUpdate+".";
+      status.className="status";
+    } else {
+      status.textContent="Buscando publicaciones nuevas automáticamente cada 10 segundos…";
+      status.className="status";
+    }
   } catch(error) {
-    status.textContent="Las publicaciones automáticas se están preparando. Vuelve a visitar la página más tarde.";
+    status.textContent="No hay una actualización nueva disponible. Seguimos mostrando los vídeos anteriores y volveremos a comprobarlo.";
     status.className="status";
   }
 }
-loadChannelUpdates();
+checkForUpdates();
+setInterval(checkForUpdates,10000);
 </script>
 </body>
 </html>
